@@ -22,6 +22,19 @@ TOP_VERILOG ?= ${TOP}.v
 
 PNR_DEBUG ?= # --verbose --debug
 
+# Extra fpga-as options, like PNR_ARGS for nextpnr. For a design that boots from
+# SPI flash, the bitstream can tell the device to read the rest of the flash
+# faster, as Vivado's BITSTREAM.CONFIG.* properties do:
+#   --spi_buswidth=1|2|4  SPI_BUSWIDTH: x2/x4 reads after the bitstream start
+#   --spi_32bit_addr      SPI_32BIT_ADDR: 4-byte addresses, for flash > 16 MB
+#   --configrate=MHZ      CONFIGRATE: master CCLK rate, one of 3, 6, 9, 12, 16,
+#                         22, 26, 33, 40, 50 or 66 MHz (default 3)
+# e.g. FPGA_AS_ARGS = --spi_buswidth=4 --configrate=33 in a project Makefile.
+# Check that the board's flash supports the bus width and clock rate first.
+# Such a bitstream still loads over JTAG. The options need fpga-as from
+# fpga-assembler a0f32fad or later.
+FPGA_AS_ARGS ?=
+
 BOARD ?= UNKNOWN
 JTAG_LINK ?= --board ${BOARD}
 
@@ -120,7 +133,7 @@ ${PROJECT}.bit: ${PROJECT}.fasm
 	        "  its current main branch." >&2; \
 	    exit 1; \
 	}
-	fpga-as --prjxray_db_path=${PRJXRAY_DB_DIR}/${FAMILY} --part ${PART} $< > $@
+	fpga-as --prjxray_db_path=${PRJXRAY_DB_DIR}/${FAMILY} --part ${PART} ${FPGA_AS_ARGS} $< > $@
 
 .PHONY: clean
 clean:
