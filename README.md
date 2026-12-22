@@ -14,7 +14,7 @@ the pass/fail status of every demo project across recent CI runs; the table
 below is the same matrix, embedded and updated by CI.
 
 <!-- matrix-report:start -->
-| project | [smoke #156](https://github.com/openXC7/demo-projects/actions/runs/51006809019) | [heavy #138](https://github.com/openXC7/demo-projects/actions/runs/50763252140) | [heavy #137](https://github.com/openXC7/demo-projects/actions/runs/50599193284) | [heavy #136](https://github.com/openXC7/demo-projects/actions/runs/50461725817) | [heavy #135](https://github.com/openXC7/demo-projects/actions/runs/50253764948) | [heavy #134](https://github.com/openXC7/demo-projects/actions/runs/50009052463) | [heavy #133](https://github.com/openXC7/demo-projects/actions/runs/49807210674) | [heavy #132](https://github.com/openXC7/demo-projects/actions/runs/49652933259) | pass rate |
+| project | [heavy #139](https://github.com/openXC7/demo-projects/actions/runs/51014254613) | [smoke #156](https://github.com/openXC7/demo-projects/actions/runs/51006809019) | [heavy #138](https://github.com/openXC7/demo-projects/actions/runs/50763252140) | [heavy #137](https://github.com/openXC7/demo-projects/actions/runs/50599193284) | [heavy #136](https://github.com/openXC7/demo-projects/actions/runs/50461725817) | [heavy #135](https://github.com/openXC7/demo-projects/actions/runs/50253764948) | [heavy #134](https://github.com/openXC7/demo-projects/actions/runs/50009052463) | [heavy #133](https://github.com/openXC7/demo-projects/actions/runs/49807210674) | pass rate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `blinky-digilent-arty` | · | · | · | · | · | · | · | · | — |
 | `blinky-digilent-basys-3` | · | · | · | · | · | · | · | · | — |
@@ -30,7 +30,7 @@ below is the same matrix, embedded and updated by CI.
 | `litex-ddr-enclustra-kx2` | · | · | · | · | · | · | · | · | — |
 | `litex-ddr-hdmi-enclustra-kx2` | · | · | · | · | · | · | · | · | — |
 | `litex-ddr-hdmi-stlv7325` | · | · | · | · | · | · | · | · | — |
-| `litex-ddr-hpcstore-k420t` | · | [✔](https://github.com/openXC7/demo-projects/actions/runs/50763252140/job/156648345442) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50599193284/job/156130303206) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50461725817/job/155702947499) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50253764948/job/154996148837) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50009052463/job/154154393899) | [✔](https://github.com/openXC7/demo-projects/actions/runs/49807210674/job/153455004423) | [✔](https://github.com/openXC7/demo-projects/actions/runs/49652933259/job/152930960055) | 100% |
+| `litex-ddr-hpcstore-k420t` | [✔](https://github.com/openXC7/demo-projects/actions/runs/51014254613/job/157498490560) | · | [✔](https://github.com/openXC7/demo-projects/actions/runs/50763252140/job/156648345442) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50599193284/job/156130303206) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50461725817/job/155702947499) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50253764948/job/154996148837) | [✔](https://github.com/openXC7/demo-projects/actions/runs/50009052463/job/154154393899) | [✔](https://github.com/openXC7/demo-projects/actions/runs/49807210674/job/153455004423) | 100% |
 | `litex-ddr-kc705` | · | · | · | · | · | · | · | · | — |
 | `litex-ddr-qmtech-artix7` | · | · | · | · | · | · | · | · | — |
 | `litex-ddr-qmtech-kintex7` | · | · | · | · | · | · | · | · | — |
