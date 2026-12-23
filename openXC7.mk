@@ -12,6 +12,8 @@ OPENXC7_RELEASE ?= $(if $(and $(wildcard ${OPENXC7_RELEASE_DIR}/BUILD-INFO.json)
 
 ifeq (${OPENXC7_RELEASE},1)
 PRJXRAY_DB_DIR ?= ${OPENXC7_RELEASE_DIR}/share/nextpnr/external/prjxray-db
+# Run the package's own tools, not whichever copies come first on PATH.
+OPENXC7_RELEASE_BIN = ${OPENXC7_RELEASE_DIR}/bin
 else
 NEXTPNR_XILINX_DIR ?= /snap/openxc7/current/opt/nextpnr-xilinx
 PRJXRAY_DB_DIR ?= ${NEXTPNR_XILINX_DIR}/external/prjxray-db
@@ -134,7 +136,7 @@ ${PROJECT}.fasm: ${PROJECT}.json ${XDC}
 	        "  or toolchain-installer flow instead (OPENXC7_RELEASE=0)." >&2; \
 	    exit 1; \
 	fi
-	nextpnr-xilinx --device ${PART} -o xdc=${XDC} -o fasm=$@ --json ${PROJECT}.json ${PNR_ARGS} ${PNR_DEBUG}
+	${OPENXC7_RELEASE_BIN}/nextpnr-xilinx --device ${PART} -o xdc=${XDC} -o fasm=$@ --json ${PROJECT}.json ${PNR_ARGS} ${PNR_DEBUG}
 else
 ${PROJECT}.fasm: ${PROJECT}.json ${CHIPDB}/${DBPART}.bin ${XDC}
 	nextpnr-xilinx --chipdb ${CHIPDB}/${DBPART}.bin --xdc ${XDC} --json ${PROJECT}.json --fasm $@ ${PNR_ARGS} ${PNR_DEBUG}
@@ -152,10 +154,10 @@ ifeq (${OPENXC7_RELEASE},1)
 # takes the same --spi_buswidth, --spi_32bit_addr and --configrate options since
 # openXC7/prjxray#115; a release built before that rejects them.
 ${PROJECT}.frames: ${PROJECT}.fasm
-	fasm2frames --part ${PART} --db-root ${PRJXRAY_DB_DIR}/${FAMILY} $< > $@
+	${OPENXC7_RELEASE_BIN}/fasm2frames --part ${PART} --db-root ${PRJXRAY_DB_DIR}/${FAMILY} $< > $@
 
 ${PROJECT}.bit: ${PROJECT}.frames
-	xc7frames2bit --part_file ${PRJXRAY_DB_DIR}/${FAMILY}/${PART}/part.yaml --part_name ${PART} ${FPGA_AS_ARGS} --frm_file $< --output_file $@
+	${OPENXC7_RELEASE_BIN}/xc7frames2bit --part_file ${PRJXRAY_DB_DIR}/${FAMILY}/${PART}/part.yaml --part_name ${PART} ${FPGA_AS_ARGS} --frm_file $< --output_file $@
 else
 ${PROJECT}.bit: ${PROJECT}.fasm
 	@test -d "${PRJXRAY_DB_DIR}/${FAMILY}" || { \

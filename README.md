@@ -54,12 +54,19 @@ export PATH=/path/to/openxc7/bin:$PATH
 make -C blinky-kc705
 ```
 
+Two projects need more than `make`: bramtest builds with `make all`, and
+picosoc needs a board, for example `make BOARD=genesys2`.
+
 `openXC7.mk` recognises the package by the `BUILD-INFO.json` at its root. It
 then places with `nextpnr-xilinx --device <part>`, which uses the package's
 prebuilt chip database, and assembles the bitstream with `fasm2frames` and
 `xc7frames2bit`, because the package has no `fpga-as`. Set
 `OPENXC7_RELEASE=0` to use the toolchain-nix or toolchain-installer flow
-anyway.
+anyway. Its tools then come from `PATH` as before, so put that toolchain first.
+
+`make` does not notice a change of toolchain by itself. After switching
+between the release package and another toolchain, or between two releases,
+run `make clean` first.
 
 ## Hardware checks
 
