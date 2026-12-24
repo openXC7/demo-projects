@@ -11,7 +11,7 @@ OPENXC7_RELEASE_DIR ?= $(if ${NEXTPNR_XILINX_BIN},$(abspath $(dir $(realpath ${N
 OPENXC7_RELEASE ?= $(if $(and $(wildcard ${OPENXC7_RELEASE_DIR}/BUILD-INFO.json),$(wildcard ${OPENXC7_RELEASE_DIR}/share/nextpnr/himbaechel/xilinx)),1,0)
 
 ifeq (${OPENXC7_RELEASE},1)
-PRJXRAY_DB_DIR ?= ${OPENXC7_RELEASE_DIR}/share/nextpnr/external/prjxray-db
+PRJXRAY_DB_DIR = ${OPENXC7_RELEASE_DIR}/share/nextpnr/external/prjxray-db
 # Run the package's own tools, not whichever copies come first on PATH.
 OPENXC7_RELEASE_BIN = ${OPENXC7_RELEASE_DIR}/bin
 else

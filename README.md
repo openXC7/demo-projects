@@ -55,7 +55,7 @@ make -C blinky-kc705
 ```
 
 Two projects need more than `make`: bramtest builds with `make all`, and
-picosoc needs a board, for example `make BOARD=genesys2`.
+picosoc needs a board, for example `make BOARD=kx2`.
 
 `openXC7.mk` recognises the package by the `BUILD-INFO.json` at its root. It
 then places with `nextpnr-xilinx --device <part>`, which uses the package's
