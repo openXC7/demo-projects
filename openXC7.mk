@@ -1,5 +1,23 @@
+# The release package from openXC7/distribution (a .tgz per platform, unpacked
+# anywhere and put on PATH) is laid out differently from a toolchain-nix or
+# toolchain-installer prefix: its nextpnr-xilinx takes --device and finds its
+# own prebuilt chipdb-<die>.bin, it has no fpga-as, and the prjxray database is
+# in share/nextpnr/external/prjxray-db.  It is recognised by the BUILD-INFO.json
+# at its root and the chipdb directory of the engine.  Set OPENXC7_RELEASE=0 to
+# force the prefix flow, or OPENXC7_RELEASE=1 with OPENXC7_RELEASE_DIR to force
+# the release flow.
+NEXTPNR_XILINX_BIN := $(shell command -v nextpnr-xilinx 2>/dev/null)
+OPENXC7_RELEASE_DIR ?= $(if ${NEXTPNR_XILINX_BIN},$(abspath $(dir $(realpath ${NEXTPNR_XILINX_BIN}))..))
+OPENXC7_RELEASE ?= $(if $(and $(wildcard ${OPENXC7_RELEASE_DIR}/BUILD-INFO.json),$(wildcard ${OPENXC7_RELEASE_DIR}/share/nextpnr/himbaechel/xilinx)),1,0)
+
+ifeq (${OPENXC7_RELEASE},1)
+PRJXRAY_DB_DIR = ${OPENXC7_RELEASE_DIR}/share/nextpnr/external/prjxray-db
+# Run the package's own tools, not whichever copies come first on PATH.
+OPENXC7_RELEASE_BIN = ${OPENXC7_RELEASE_DIR}/bin
+else
 NEXTPNR_XILINX_DIR ?= /snap/openxc7/current/opt/nextpnr-xilinx
 PRJXRAY_DB_DIR ?= ${NEXTPNR_XILINX_DIR}/external/prjxray-db
+endif
 
 # The engine's chip database generator and assembler.  Both are part of the
 # openXC7/nextpnr toolchain; the archived nextpnr-xilinx line (0.9.x) has
@@ -106,8 +124,23 @@ ${CHIPDB}/${DBPART}.bin:
 	${BBASM} -l ${DBPART}.bba ${CHIPDB}/${DBPART}.bin
 	rm -f ${DBPART}.bba
 
+ifeq (${OPENXC7_RELEASE},1)
+# The release's nextpnr-xilinx picks the chipdb from the part name, so there is
+# no chipdb to generate, and the XDC and FASM files are himbaechel options.
+${PROJECT}.fasm: ${PROJECT}.json ${XDC}
+	@if grep -A6 '"${PART}": {' "${OPENXC7_RELEASE_DIR}/share/nextpnr/himbaechel/xilinx/XILINX-PARTS-INVENTORY.json" 2>/dev/null | grep -q '"generated": false'; then \
+	    printf '%s\n' \
+	        "error: this release package has no chip database for ${PART}." \
+	        "  ${OPENXC7_RELEASE_DIR}/share/nextpnr/himbaechel/xilinx/XILINX-PARTS-INVENTORY.json" \
+	        "  lists it with \"generated\": false. Build it with the toolchain-nix" \
+	        "  or toolchain-installer flow instead (OPENXC7_RELEASE=0)." >&2; \
+	    exit 1; \
+	fi
+	${OPENXC7_RELEASE_BIN}/nextpnr-xilinx --device ${PART} -o xdc=${XDC} -o fasm=$@ --json ${PROJECT}.json ${PNR_ARGS} ${PNR_DEBUG}
+else
 ${PROJECT}.fasm: ${PROJECT}.json ${CHIPDB}/${DBPART}.bin ${XDC}
 	nextpnr-xilinx --chipdb ${CHIPDB}/${DBPART}.bin --xdc ${XDC} --json ${PROJECT}.json --fasm $@ ${PNR_ARGS} ${PNR_DEBUG}
+endif
 	
 # fpga-as assembles the FASM into the bitstream in one process, where
 # fasm2frames and xc7frames2bit needed two plus the .frames file between them.
@@ -115,6 +148,17 @@ ${PROJECT}.fasm: ${PROJECT}.json ${CHIPDB}/${DBPART}.bin ${XDC}
 # spartan7 and zynq7, compared frame by frame through its --dump_frames_file,
 # bar two words in each of two transceiver frames of
 # litex-sata-alientek-davincipro -- and it is 9x to 120x faster doing it.
+ifeq (${OPENXC7_RELEASE},1)
+# The release has no fpga-as. It assembles with fasm2frames and xc7frames2bit,
+# the two steps fpga-as replaced. FPGA_AS_ARGS goes to xc7frames2bit, which
+# takes the same --spi_buswidth, --spi_32bit_addr and --configrate options since
+# openXC7/prjxray#115; a release built before that rejects them.
+${PROJECT}.frames: ${PROJECT}.fasm
+	${OPENXC7_RELEASE_BIN}/fasm2frames --part ${PART} --db-root ${PRJXRAY_DB_DIR}/${FAMILY} $< > $@
+
+${PROJECT}.bit: ${PROJECT}.frames
+	${OPENXC7_RELEASE_BIN}/xc7frames2bit --part_file ${PRJXRAY_DB_DIR}/${FAMILY}/${PART}/part.yaml --part_name ${PART} ${FPGA_AS_ARGS} --frm_file $< --output_file $@
+else
 ${PROJECT}.bit: ${PROJECT}.fasm
 	@test -d "${PRJXRAY_DB_DIR}/${FAMILY}" || { \
 	    printf '%s\n' \
@@ -134,6 +178,7 @@ ${PROJECT}.bit: ${PROJECT}.fasm
 	    exit 1; \
 	}
 	fpga-as --prjxray_db_path=${PRJXRAY_DB_DIR}/${FAMILY} --part ${PART} ${FPGA_AS_ARGS} $< > $@
+endif
 
 .PHONY: clean
 clean:
