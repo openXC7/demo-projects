@@ -6,10 +6,9 @@
 // is in LIOI3_X0Y27.ILOGIC_Y1 and a constant 0 on OCLK is inverted onto VCC at
 // the OCLK inverter. Before the tie-off handling that route is
 // INT_L_X0Y27.IMUX_L31.VCC_WIRE plus LIOI3_X0Y27.ILOGIC_Y1.IFF.INV_OCLK.
-// After it, OCLK is left open: the VCC pip and INV_OCLK are gone and the site
-// keeps IFF.ZINV_OCLK, the same configuration as an open OCLK.
+// After it, OCLK is left open: the VCC pip and INV_OCLK are gone.
 // OCLKB stays off the port list.
-// PASS = check.sh finds ZINV_OCLK and neither INV_OCLK nor that VCC pip.
+// PASS = check.sh finds neither INV_OCLK nor that VCC pip.
 module top (input wire clk, input wire d_in, output wire led);
     wire fb, c0, c1, locked;
     PLLE2_BASE #(.CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT(10), .DIVCLK_DIVIDE(1),
