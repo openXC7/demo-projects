@@ -1,7 +1,6 @@
 set_property LOC F22 [get_ports clk]
 set_property IOSTANDARD LVCMOS33 [get_ports {clk}]
-# nextpnr can't read this
-# create_clock -period 20 clk_bufg
+create_clock -period 20.000 [get_ports clk]
 
 set_property LOC J26 [get_ports led[0]]
 set_property IOSTANDARD LVCMOS33 [get_ports {led[0]}]
