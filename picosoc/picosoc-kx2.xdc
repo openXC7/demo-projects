@@ -12,5 +12,4 @@ set_property IOSTANDARD LVCMOS33 [get_ports {sw}]
 set_property IOSTANDARD LVCMOS33 [get_ports {rx}]
 set_property IOSTANDARD LVCMOS33 [get_ports {tx}]
 
-# nextpnr can't read this
-# create_clock -period 20 clk_bufg
+create_clock -period 20.000 [get_ports clk]
