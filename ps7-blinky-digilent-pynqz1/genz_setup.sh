@@ -25,10 +25,24 @@ if [[ "${1:-}" == "clean" ]]; then
     exit 0
 fi
 
+# Prevent concurrent setup runs from racing on shared repos and build outputs.
+if command -v flock >/dev/null 2>&1; then
+    exec 9>"${PWD}/.genz_setup.lock"
+    if ! flock -n 9; then
+        echo "error: another genz_setup.sh run is already active in ${PWD}" >&2
+        exit 1
+    fi
+fi
+
 fetch_repo() {
     local dir="$1"
     local url="$2"
     local rev="$3"
+
+    if [[ -e "${dir}" && ! -d "${dir}/.git" ]]; then
+        echo "error: ${dir} already exists and is not a git repository; move or remove it first" >&2
+        exit 1
+    fi
 
     if [[ ! -d "${dir}/.git" ]]; then
         local tmpdir
@@ -42,13 +56,16 @@ fetch_repo() {
             rm -rf "${tmpdir}"
             exit 1
         fi
-        rm -rf "${dir}"
         mv "${tmpdir}" "${dir}"
     else
         local head
         head="$(git -C "${dir}" rev-parse HEAD)"
         if [[ "${head}" != "${rev}" ]]; then
-            echo "error: ${dir} is at ${head}, expected ${rev}" >&2
+            echo "error: ${dir} is at ${head}, expected ${rev} (run './genz_setup.sh clean' first)" >&2
+            exit 1
+        fi
+        if ! git -C "${dir}" diff --quiet || ! git -C "${dir}" diff --cached --quiet; then
+            echo "error: ${dir} has modified tracked files; refusing to use unpinned sources" >&2
             exit 1
         fi
     fi
@@ -65,7 +82,7 @@ cp -a embeddedsw/lib/sw_apps/zynq_fsbl/misc/muzy4 embeddedsw/lib/sw_apps/zynq_fs
 cp ps7_init_sdboot/* embeddedsw/lib/sw_apps/zynq_fsbl/misc/pynqz1
 
 # apt install gcc-arm-none-eabi version will not work for this bare-metal BSP.
-if [[ ! -d "${ARM_TOOLCHAIN_NAME}/bin" ]]; then
+if [[ ! -x "${ARM_TOOLCHAIN_NAME}/bin/arm-none-eabi-gcc" ]]; then
     if [[ ! -f "${ARM_TOOLCHAIN_ARCHIVE}" ]]; then
         local_tmp="${ARM_TOOLCHAIN_ARCHIVE}.part"
         rm -f "${local_tmp}"
@@ -75,7 +92,18 @@ if [[ ! -d "${ARM_TOOLCHAIN_NAME}/bin" ]]; then
     else
         echo "${ARM_TOOLCHAIN_SHA256}  ${ARM_TOOLCHAIN_ARCHIVE}" | sha256sum -c -
     fi
-    tar -xf "${ARM_TOOLCHAIN_ARCHIVE}"
+    if [[ -e "${ARM_TOOLCHAIN_NAME}" ]]; then
+        echo "error: incomplete toolchain directory ${ARM_TOOLCHAIN_NAME}; remove it and retry" >&2
+        exit 1
+    fi
+    extract_tmp="$(mktemp -d "${ARM_TOOLCHAIN_NAME}.tmp.XXXXXX")"
+    if ! tar -xf "${ARM_TOOLCHAIN_ARCHIVE}" -C "${extract_tmp}" || \
+       [[ ! -x "${extract_tmp}/${ARM_TOOLCHAIN_NAME}/bin/arm-none-eabi-gcc" ]]; then
+        rm -rf "${extract_tmp}"
+        exit 1
+    fi
+    mv "${extract_tmp}/${ARM_TOOLCHAIN_NAME}" "${ARM_TOOLCHAIN_NAME}"
+    rmdir "${extract_tmp}"
 fi
 export PATH="${PWD}/${ARM_TOOLCHAIN_NAME}/bin:${PATH}"
 
@@ -96,7 +124,10 @@ the_ROM_image:
 }
 EOF
 
-# Generate bitstream with openXC7 (honours OPENXC7_RELEASE / NEXTPNR_XILINX_DIR / ZYNQ7_CHIPDB).
+# Rebuild the bitstream cleanly with the currently selected openXC7 toolchain
+# (honours OPENXC7_RELEASE / NEXTPNR_XILINX_DIR / ZYNQ7_CHIPDB) so switching
+# toolchains never packages a stale .bit file.
+make clean
 make
 
 # Generate BOOT.BIN.

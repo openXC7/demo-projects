@@ -42,7 +42,7 @@ Clean generated sources and build outputs (keeps the downloaded Arm toolchain):
 ./genz_setup.sh clean
 ```
 
-`genz_setup.sh` passes `SHELL=/bin/bash` to the `embeddedsw` Makefiles because they use bash-specific `==` tests that fail under `/bin/sh` (`dash`) on Debian/Ubuntu.
+`genz_setup.sh` passes `SHELL=/bin/bash` to the `embeddedsw` Makefiles because they use bash-specific `==` tests that fail under `/bin/sh` (`dash`) on Debian/Ubuntu. If upgrading from an older unpinned checkout of `GenZ`, `embeddedsw`, or `zynq-mkbootimage`, run `./genz_setup.sh clean` once before rebuilding.
 
 ## Expected hardware behavior
 
@@ -58,13 +58,13 @@ From `embeddedsw` `lib/sw_apps/hello_world/src/helloworld.c` built with `-DAXI_T
   - initially writes `0xffffffff` (all four LEDs on),
   - then alternates every ~1 second between `0x5` (LD0 and LD2 on) and `0xa` (LD1 and LD3 on).
 
-## Verified host build status (2027-01-02)
+## Verified host build status (2027-01-01 UTC)
 
 - Toolchain: `openXC7/distribution` release `2027-01-01` (`nextpnr-xilinx` `23853bb4`, `prjxray-db` `50b40e30`, `prjxray` `1c07cbb2`, `fasm` `f178800f`, `chipdb-id` `de088b0bcb3fa78e`) + `Yosys 0.52`.
 - Bitstream build: passed (0 errors, 1 warning: unconstrained `FCLK_CLK_buffered[0]` timed at 12.00 MHz, achieved 282.09 MHz).
 - Bitstream determinism (two clean `make` runs, `normbit.py`): `3da56a8c39c1cacbf6f857cfe6a1e45e382e78d55e74cc1178cdeb15dac8ce17`.
 - `BOOT.BIN` build (`./genz_setup.sh`): passed (4.0 MiB; raw SHA-256 varies across rebuilds due to embedded timestamps/ELF metadata).
-- Hardware SD-boot validation (2027-01-02):
+- Hardware SD-boot validation (2027-01-01 UTC / 2027-01-02 EET):
   - Same `BOOT.BIN` (SHA-256 `7ac38efdbf23e0f7201de67d74904f77300e4e423a7ea50819859c04ffc68d85`) tested via FAT32 microSD (`JP4=SD`) on two Digilent PYNQ-Z1 boards.
   - Digilent PYNQ-Z1 (`003017B843EE`): **PASS** — UART (`/dev/ttyUSB2`, 115200 8N1) printed `Hello` every ~2 s; user confirmed `LD0+LD2` / `LD1+LD3` alternating every ~1 s.
   - Digilent PYNQ-Z1 (`003017BE9B54`): **PASS** — UART (`/dev/ttyUSB3`, 115200 8N1) printed `Hello` every ~2 s simultaneously with the first board; user confirmed `LD0+LD2` / `LD1+LD3` alternating every ~1 s.
