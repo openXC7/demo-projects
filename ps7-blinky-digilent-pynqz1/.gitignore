@@ -1,0 +1,9 @@
+.genz_setup.lock
+BOOT.BIN
+GenZ/
+arm-gnu-toolchain-*.tar.xz
+arm-gnu-toolchain-*/
+embeddedsw/
+output.bif
+ps7_init_sdboot/
+zynq-mkbootimage/
